@@ -1,37 +1,41 @@
 import * as React from 'react'
+import { useState } from 'react'
 import { GlassCard } from '@/components/ui/GlassCard'
 import { Send, Trash2, Copy, CheckCircle, CircleAlert, Loader2 } from 'lucide-react'
 import { sendTemplateMessage } from '@/lib/whatsapp'
-import { useState } from 'react'
 
-// Mock Data for Templates
-const MOCK_TEMPLATES = [
-  {
-    id: '1',
-    title: 'Welcome/Introduction',
-    content: 'Hello! Thank you for inquiring about our new luxury 3BHK at Jubilee Hills. Would you like to see the brochure?',
-    category: 'New Lead',
-    isActive: true
-  },
-  {
-    id: '2',
-    title: 'Site Visit Confirmation',
-    content: 'Hi! Your visit for today at 2 PM is confirmed. Our representative will meet, you at the gate.',
-    category: 'Scheduled',
-    isActive: true
-  },
-  {
-    id: '3',
-    title: 'Payment Update',
-    content: 'Dear client, we have received your booking payment. A receipt is attached.',
-    category: 'Payments',
-    isActive: false
-  }
-]
-
+/**
+ * WhatsAppTemplateManager - Professional Communication Hub
+ * Allows agencies to manage their brand voice and quick-responses.
+ */
 export default function WhatsAppTemplateManager() {
   const [isSending, setIsSending] = useState(false)
   const [lastSent, setLastSent] = useState<string | null>(null)
+
+  // Mock Data - To be replaced with real DB connection
+  const [templates] = useState([
+    {
+      id: '1',
+      title: 'Welcome/Introduction',
+      content: 'Hello! Thank you for inquiring about our new luxury 3BHK at Jubilee Hills. Would you like to see the brochure?',
+      category: 'New Lead',
+      isActive: true
+    },
+    {
+      id: '2',
+      title: 'Site Visit Confirmation',
+      content: 'Hi! Your visit for today at 2 PM is confirmed. Our representative will meet, you at the gate.',
+      category: 'Scheduled',
+      isActive: true
+    },
+    {
+      id: '3',
+      title: 'Payment Update',
+      content: 'Dear client, we have received your booking payment. A receipt is attached.',
+      category: 'Payments',
+      isActive: false
+    }
+  ])
 
   const handleSendSimulated = async (templateId: string) => {
     setIsSending(true)
@@ -60,7 +64,7 @@ export default function WhatsAppTemplateManager() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {MOCK_TEMPLATES.map((template) => (
+          {templates.map((template) => (
             <GlassCard key={template.id} className="p-6">
               <div className="flex justify-between items-start mb-4">
                 <div>
@@ -116,4 +120,3 @@ export default function WhatsAppTemplateManager() {
     </div>
   )
 }
-```

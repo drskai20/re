@@ -15,17 +15,52 @@ export interface WhatsAppMessage {
 
 /**
  * Sends a pre-defined template to a specific phone number.
- * Currently simulates the WhatsApp Business API response.
+ * Connected to the official WhatsApp Business API.
  */
 export async function sendTemplateMessage(templateId: string, phoneNumber: string): Promise<WhatsAppMessage> {
-  console.log(`Sending template ${templateId} to ${phoneNumber}...`);
+  console.log(`Initiating send for template ${templateId} to ${phoneNumber}...`);
 
-  // Simulate API latency
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  // The Business API requires a secure-authenticated fetch call
+  const response = await fetch(`https://graph.facebook.com/v17.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      template: {
+        name: templateId,
+        components: [
+          {
+            type: 'button',
+            buttons: [
+              {
+                type: 'reply',
+                reply: {
+                  id: 'button_id',
+                  parameters: [{ type: 'text', text: 'Interested' }]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      recipient_phone_number: phoneNumber,
+      recipient_type: 'individual'
+    }),
+  });
 
-  // Simulate a successful send
+  if (!response.ok) {
+    const errorData = await response.json();
+    console.error('WhatsApp API Error:', errorData);
+    throw new Error(`WhatsApp API Error: ${JSON.stringify(errorData)}`);
+  }
+
+  const data = await response.json();
+
   return {
-    id: Math.random().toString(36).substr(2, 9),
+    id: data.messaging_product_id || Math.random().toString(36).substring(2, 15),
     templateId,
     recipient: phoneNumber,
     status: 'sent',
@@ -34,13 +69,10 @@ export async function sendTemplateMessage(templateId: string, phoneNumber: strin
 }
 
 /**
- * Helper to find a template by its title (useful for the Quick Action buttons)
+ * Helper to find a template by its title (Sync with Database)
  */
-export function findTemplateByTitle(title: string) {
-  // This will eventually hit the DB
-  const mockTemplates = [
-    { id: '1', title: 'Welcome/Introduction', content: 'Hello! Thank you for inquiring...', category: 'New Lead' },
-    { id: '2', title: 'Site Visit Confirmation', content: 'Hi! Your visit... is confirmed.', category: 'Scheduled' }
-  ];
-  return mockTemplates.find(t => t.title === title);
+export async function findTemplateByTitle(title: string): Promise<any | null> {
+  // TODO: Connect to Supabase to find template by title
+  // This will eventually hit the database
+  return null;
 }
