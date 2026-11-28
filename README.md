@@ -1,54 +1,135 @@
-# PropTech OS - Real Estate Management System
+# PropTech OS: High-End Real Estate Management Platform
 
-A high-end, AI-integrated CRM and Property Management platform built for the Indian real estate market. This system provides real-time lead tracking, property inventory management, and automated WhatsApp-centric communication.
+PropTech OS is a premium, multi-tenant real estate management system designed for high-growth agencies. It combines a bespoke **"Glassfluid"** design system with a heavy-duty backend architecture to manage high-volume property listings, lead generation, and real-time WhatsApp communication.
 
-## ✨ Core Features
+## 🗺️ Architecture Overview
 
-### 1. Lead Management & CRM
-- **Interactive Dashboard:** Manage incoming inquiries with a visual pipeline.
-- **Sync-Ready:** Designed to integrate with WhatsApp Business API for instant communication.
-- **Automated Alerts:** Real-time notifications for new inquiries and site visit scheduling.
+PropTech OS is built on a modern, distributed stack designed for scalability and high-performance interactions.
 
-### 2. Property Inventory
-- **Dynamic Listing:** Manage multiple properties with unique status tracking (Available, Sold, Reserved).
-- **Multi-Type Support:** Specialized views for Flats, Villas, and Plots.
+### High-Level System Architecture
 
-### 3. Communication Hub
-- **WhatsApp Templates:** Pre-defined quick-replies for high-frequency inquiries.
-- **Fast-Action Buttons:** One-tap message sending for brochures and meeting confirmations.
+```mermaid
+graph TD
+    subgraph "Client Tier (Frontend)"
+        User((User/Agent)) --> WebApp[Next.js Web App]
+        WebApp --> State[React State Management]
+    end
 
-### 4. Analytics & Growth
-- **Conversion Funnel:** Visualize the journey from Lead to Booking.
-- **Market Breakdown:** Analyze property types and performance metrics.
+    subgraph "Application Tier (Backend)"
+        WebApp --> API_Gateway[Next.js Server Actions]
+        API_Gateway --> Auth_Service[NextAuth.js / Supabase Auth]
+        API_Gateway --> Logic_Engine[Business Logic Layer]
+    end
 
-## 🛠 Tech Stack
-- **Frontend:** Next.js 14 (App Router), Tailwind CSS, Shadcn/UI.
-- **Backend:** Node.js, PostgreSQL (managed via Supabase/Neon).
-- **Real-time:** Pusher / Supabase Realtime.
-- **Communication:** Meta WhatsApp Business API.
-- **Design System:** "Glassfluid" - A high-end aesthetic featuring Glassmorphism and fluid animations.
+    subgraph "Data & Integration Layer"
+        Logic_Engine --> DB[(Supabase / PostgreSQL)]
+        Logic_Engine --> WhatsApp_API{Meta Graph API}
+        Logic_Engine --> Media_Storage[Cloudinary / S3]
+    end
 
-## 🚀 Getting Started
+    subgraph "External Services"
+        WhatsApp_API --> Meta_Platforms[WhatsApp Business API]
+        DB --> Analytics[Analytics Dashboard]
+    end
 
-### Installation
+    style WebApp fill:#4f46e5,stroke:#fff,color:#fff
+    style API_Gateway fill:#4f46e5,stroke:#fff,color:#fff
+    style DB fill:#3730a3,stroke:#fff,color:#fff
+    style Meta_Platforms fill:#06c1ee,stroke:#fff,color:#fff
+    style User fill:#fff,stroke:#333
+```
+
+---
+
+## 📖 Development & Production Guide
+
+### 1. Project Overview
+PropTech OS addresses the fragmentation in real estate management by providing a unified "Command Center" for listing properties, tracking leads, and communicating via WhatsApp.
+
+### 2. The "Glassfluid" Design System
+A bespoke aesthetic combining:
+- **Glassmorphism:** High-transparency layers with backdrop blurs.
+- **Fluidity:** Smooth-motion transitions and layout shifts.
+- **Indigo-Pulse:** A color palette centered on deep indigo and vibrant purple.
+
+### 3. Technology Stack
+- **Framework:** Next.js (App Router)
+- **Styling:** Tailwind CSS
+- **Database:** Supabase (PostgreSQL)
+- **Authentication:** NextAuth.js (Multi-tenant)
+- **Communication:** Meta Graph API (WhatsApp Business)
+- **Hosting:** Vercel
+
+### 4. Local Installation
+To run this project locally, you need Node.js installed.
 ```bash
 # Clone the repository
-git clone <repo-url>
+git clone https://github.com/drskai20/re.git
+cd re
 
 # Install dependencies
 npm install
 
-# Set up environment variables
+# Create environment file
 cp .env.example .env.local
 ```
 
-### Running the Application
-```bash
-# Start the development server
-npm run dev
-```
+### 5. Environment Configuration
+You must configure the following in `.env.local`:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `DATABASE_URL` (PostgreSQL Connection String)
+- `WHATSAPP_ACCESS_TOKEN`
+- `WHATSAPP_PHONE_NUMBER_ID`
 
-## 🏛 Architecture
-- **Multi-tenant Design:** Secure data isolation between different real estate agencies.
-- **Context-Aware:** Designed for high-frequency real-time interactions (WhatsApp, Phone, Alerts).
-- **Scalable:** Optimized for growth from small boutique agencies to large developers.
+### 6. Database Schema (Multi-tenant)
+The system uses a **Tenant-Isolated Schema**. Every row in the `properties` and `leads` tables is strictly scoped by an `agency_id`.
+
+### 7. Authentication & Security
+- **Auth Provider:** NextAuth.js handles session management.
+- **Middleware:** Ensures that all requests for `/dashboard/*` are authenticated.
+- **RLS (Row Level Security):** Applied at the database level to prevent cross-tenant data leakage.
+
+### 8. Property Listing Flow (99acres-Inspired)
+A multi-step wizard designed to capture high-fidelity data:
+- **Step 1: Basic Info** (Title, Type, Configuration)
+- **Step 2: Specifications** (Possession, RERA, Amenities)
+- **Step 3: Review & Publish** (Confirmation & Media)
+
+### 10. Lead Management System
+The "Pulse" of the application:
+- **Real-time Status:** Tracks "New," "Site Visit," and "Negotiation" statuses.
+- **Quick-Add:** A friction-less side-panel for rapid entry.
+- **Filtering:** Instant-search across name, phone, and source.
+
+### 11. Communication Hub (WhatsApp)
+The bridge to the customer:
+- **Template Management:** Create, edit, and organize WhatsApp quick-replies.
+- **Simulated Testing:** Built-in testing for rapid prototyping.
+- **Production Ready:** Connected to Meta's Graph API.
+
+### 12. Data Flow Logic
+1.  **Action:** User submits `PropertyListingForm`.
+2.  **Validation:** Server Action validates inputs and checks `agency_id` permissions.
+3.  **Transaction:** Data is written to Supabase.
+4.  **Notification:** Success/Error is reflected in the UI.
+
+### 13. Production Deployment (Vercel)
+- **Project Linking:** Link the GitHub repo to Vercel.
+- **Environment Variables:** Ensure all keys are added to the Vercel dashboard.
+- **Auto-deploy:** Vercel detects changes to the `main` branch and triggers a production build.
+
+### 14. WhatsApp Implementation Details
+The system interacts with Meta's `v17.0` API. It specifically handles:
+- `template` payloads
+- `recipient_phone_number` routing
+- `messaging_product` identification
+
+### 15. Roadmap & Future Enhancements
+- [ ] **AI Agents:** Auto-generated listing descriptions based on images.
+* [ ] **Predictive Analytics:** Predicting "Hot" leads based on activity score.
+* [ ] **Media Hosting:** Integration with Cloudinary for property galleries.
+* [ ] **Real-time Notifications:** Integrated Push notifications for new inquiries.
+
+---
+*Maintained by the PropTech Engineering Team.*
