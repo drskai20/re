@@ -1,110 +1,142 @@
 "use client"
 
 import * as React from "react"
-import { MessageSquare, Sparkles } from "lucide-react"
+import { MessageSquare, Sparkles, TrendingUp, Target } from "lucide-react"
 
 interface AIAssistantProps {
   leads: any[]
+}
+
+const STATUS_INSIGHTS = {
+  'New': {
+    title: 'New Lead Opportunity',
+    icon: <Target className="w-4 h-4 text-yellow-400" />,
+    message: "I can help you engage this new lead. Would you like me to suggest a personalized outreach message or schedule a follow-up?"
+  },
+  'Site Visit': {
+    title: 'High-Intent Prospect',
+    icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
+    message: "This prospect has shown serious interest. Recommend immediate site visit coordination within 2 hours."
+  },
+  'Negotiation': {
+    title: 'Critical Engagement Phase',
+    icon: <Sparkles className="w-4 h-4 text-purple-400" />,
+    message: "Client actively negotiating. Send competitive analysis highlighting key differentiators."
+  },
+  default: {
+    title: 'Lead Journey Optimization',
+    icon: <MessageSquare className="w-4 h-4 text-indigo-400" />,
+    message: "I can help streamline this lead's journey. Would you like AI suggestions for next actions?"
+  }
 }
 
 export function AIAssistant({ leads }: AIAssistantProps) {
   const [messages, setMessages] = React.useState<{ role: 'user' | 'ai'; content: string; timestamp: Date }[]>([])
   const [inputValue, setInputValue] = React.useState("")
 
-  // Context-aware AI responses based on lead status
   const getContextResponse = (status: string) => {
     switch (status) {
-      case 'New':
-        return "I can help you engage this new lead. Would you like me to suggest a personalized outreach message or schedule a follow-up?";
-
-      case 'Site Visit':
-        return "High-intency lead detected! I recommend initiating site visit coordination and scheduling a property consultation within 2 hours.";
-
-      case 'Negotiation':
-        return "Critical engagement phase! Consider sending a competitive analysis document highlighting your differentiators.";
-
-      default:
-        return "I can help streamline this lead's journey. Would you like AI suggestions for next actions?";
+      case 'New': return STATUS_INSIGHTS['New'].message
+      case 'Site Visit': return STATUS_INSIGHTS['Site Visit'].message
+      case 'Negotiation': return STATUS_INSIGHTS['Negotiation'].message
+      default: return STATUS_INSIGHTS.default.message
     }
   }
 
   const handleSendMessage = () => {
-    // Add user message
     setMessages(prev => [...prev, { role: 'user', content: inputValue, timestamp: new Date() }])
-
-    // Simulate AI delay (replace with real API call in production)
     setTimeout(() => {
-      const response = getContextResponse(leads[0]?.status || 'New')
-      setMessages(prev => [...prev, { role: 'ai', content: response, timestamp: new Date() }])
+      setMessages(prev => [...prev, { role: 'ai', content: getContextResponse(leads[0]?.status || 'New'), timestamp: new Date() }])
     }, 1000)
   }
 
-  // Priority alert messages based on lead count
   const highPriorityCount = leads.filter(l => l.status === 'Site Visit').length
   const negotiationCount = leads.filter(l => l.status === 'Negotiation').length
+  const pipelineScore = Math.round((highPriorityCount + negotiationCount) / (leads.length || 1) * 100)
 
   return (
-    <div className="space-y-4">
-      {/* Lead Insights */}
-      {leads.length > 0 && (
-        <div className="bg-gradient-to-r from-indigo-900/30 to-purple-900/30 border border-white/10 p-4 rounded-xl">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-5 h-5 text-yellow-400" />
-            <h3 className="text-white font-bold">AI Lead Analysis</h3>
+    <div className="space-y-6">
+      {/* Premium AI Insights Card */}
+      <div className="bg-gradient-to-r from-indigo-950/40 to-purple-950/40 backdrop-blur-xl border border-white/15 p-8 rounded-3xl shadow-2xl animate-fade-in-up">
+        <div className="flex items-start gap-4 mb-4">
+          <div className="p-4 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-2xl backdrop-blur-sm">
+            <Sparkles className="w-8 h-8 text-yellow-400" />
           </div>
-          <p className="text-indigo-200 text-sm">I've analyzed {leads.length} leads in your pipeline. High-priority attention needed.</p>
+          <div className="flex-1">
+            <h3 className="text-white font-bold text-xl mb-2 flex items-center gap-3">
+              AI Pipeline Intelligence
+              <span className="text-sm font-normal text-indigo-200 px-2 py-1 rounded-full bg-white/5 backdrop-blur-sm">
+                {pipelineScore}% Conversion Confidence
+              </span>
+            </h3>
+            <p className="text-indigo-200/80 leading-relaxed max-w-xl">
+              Based on analysis of {leads.length} leads in your pipeline, we've identified high-priority opportunities requiring immediate attention.
+            </p>
+          </div>
         </div>
-      )}
+      </div>
 
-      {/* Priority Alerts */}
-      {leads.length > 0 && (
-        <>
-          {highPriorityCount > 0 && (
-            <div className="flex gap-3 p-3 bg-gradient-to-r from-indigo-900/20 to-purple-900/20 border border-white/10 rounded-lg">
-              <Sparkles className="w-4 h-4 text-yellow-400" />
-              <div>
-                <p className="text-white font-bold text-sm mb-1">Priority Alert</p>
-                <p className="text-indigo-200 text-xs">{highPriorityCount} high-intent lead(s) need immediate follow-up!</p>
+      {/* Priority Alert Cards */}
+      <div className="grid grid-cols-2 gap-4">
+        {highPriorityCount > 0 && (
+          <div className="bg-gradient-to-r from-emerald-950/30 to-green-950/30 backdrop-blur-xl border border-white/15 p-6 rounded-2xl shadow-lg animate-float">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-gradient-to-br from-emerald-500/20 to-green-500/20 rounded-lg backdrop-blur-sm">
+                <TrendingUp className="w-5 h-5 text-emerald-400" />
               </div>
+              <span className="text-white font-bold">High-Priority Alert</span>
             </div>
-          )}
-          {negotiationCount > 0 && (
-            <div className="flex gap-3 p-3 bg-gradient-to-r from-indigo-900/20 to-purple-900/20 border border-white/10 rounded-lg">
-              <Sparkles className="w-4 h-4 text-blue-400" />
-              <div>
-                <p className="text-white font-bold text-sm mb-1">Negotiation Stage</p>
-                <p className="text-indigo-200 text-xs">{negotiationCount} lead(s) in active negotiation - prioritize today!</p>
+            <p className="text-white/90 text-sm mb-1">{highPriorityCount} high-intent lead(s)</p>
+            <p className="text-emerald-200/70 text-xs">Immediate follow-up required</p>
+          </div>
+        )}
+
+        {negotiationCount > 0 && (
+          <div className="bg-gradient-to-r from-purple-950/30 to-indigo-950/30 backdrop-blur-xl border border-white/15 p-6 rounded-2xl shadow-lg animate-pulse">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-lg backdrop-blur-sm">
+                <Sparkles className="w-5 h-5 text-purple-400" />
               </div>
+              <span className="text-white font-bold">Critical Engagement</span>
             </div>
-          )}
-        </>
-      )}
+            <p className="text-white/90 text-sm mb-1">{negotiationCount} lead(s) in negotiation</p>
+            <p className="text-purple-200/70 text-xs">Strategic positioning crucial</p>
+          </div>
+        )}
+      </div>
 
       {/* Chat Interface */}
-      <div className="bg-gradient-to-r from-gray-900/50 to-purple-900/30 border border-white/10 p-4 rounded-xl">
-        <div className="flex items-center gap-2 mb-3">
-          <MessageSquare className="w-5 h-5 text-indigo-400" />
-          <h4 className="text-white font-bold">AI Assistant Chat</h4>
+      <div className="bg-gradient-to-r from-gray-950/40 to-purple-950/40 backdrop-blur-2xl border border-white/15 p-8 rounded-3xl shadow-2xl">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-lg backdrop-blur-sm">
+            <MessageSquare className="w-6 h-6 text-indigo-400" />
+          </div>
+          <h4 className="text-white font-bold text-xl">AI Assistant Chat</h4>
         </div>
 
         {/* Messages */}
-        <div className="space-y-2 max-h-64 overflow-y-auto mb-3">
+        <div className="space-y-3 mb-6 max-h-64 overflow-y-auto p-2 bg-gradient-to-b from-transparent to-black/5 rounded-xl backdrop-blur-sm border border-white/5">
           {messages.length === 0 && (
-            <p className="text-indigo-200 text-center py-4 text-sm">
-              Ask me anything about leads or request AI suggestions!
-            </p>
+            <div className="text-center py-10">
+              <p className="text-indigo-200/70 text-lg font-light italic mb-4">
+                "Ask me anything about leads or request AI suggestions."
+              </p>
+              <p className="text-indigo-200/50 text-sm">Your intelligent lead management assistant</p>
+            </div>
           )}
 
           {messages.map((msg, idx) => (
-            <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[80%] p-3 rounded-xl text-white ${
-                msg.role === 'user'
-                  ? 'bg-indigo-500'
-                  : 'bg-black/40 border border-white/10'
-              }`}>
+            <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up`}>
+              <div
+                className={`max-w-[85%] p-4 rounded-2xl text-white shadow-lg backdrop-blur-sm ${
+                  msg.role === 'user'
+                    ? 'bg-gradient-to-br from-indigo-500 to-purple-500 shadow-lg shadow-indigo-500/20'
+                    : 'bg-white/5 border border-white/10'
+                }`}
+              >
                 <p>{msg.content}</p>
-                <p className="text-xs mt-1 text-gray-400">
-                  {msg.timestamp.toLocaleTimeString()}
+                <p className="text-xs mt-2 text-indigo-300/70">
+                  {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
             </div>
@@ -112,21 +144,38 @@ export function AIAssistant({ leads }: AIAssistantProps) {
         </div>
 
         {/* Input */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 pt-4 border-t border-white/10">
           <input
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder={`Ask about leads...`}
-            className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            placeholder={`Ask about ${leads[0]?.name || 'leads'}`}
+            className="flex-1 bg-gradient-to-r from-indigo-500/10 to-transparent border border-white/20 rounded-xl px-5 py-3 text-white backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 font-semibold"
           />
           <button
-            onClick={() => handleSendMessage()}
-            className="p-3 bg-indigo-600 rounded-lg hover:bg-indigo-500 transition-colors">
-            <MessageSquare className="text-white w-4 h-4" />
+            onClick={handleSendMessage}
+            className="p-3 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl hover:shadow-lg hover:shadow-indigo-500/30 transition-all duration-300">
+            <MessageSquare className="text-white w-5 h-5" />
           </button>
         </div>
       </div>
+
+      {/* Quick Suggestions */}
+      {leads.length > 0 && !messages.some(m => m.role === 'ai') && (
+        <div className="bg-gradient-to-r from-purple-950/30 to-indigo-950/30 backdrop-blur-xl border border-white/10 p-6 rounded-2xl shadow-lg">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 rounded-lg backdrop-blur-sm">
+              <Sparkles className="w-6 h-6 text-yellow-400" />
+            </div>
+            <div>
+              <h4 className="text-white font-bold mb-1">AI Strategy Recommendations</h4>
+              <p className="text-indigo-200/80 text-sm">
+                Focus on {negotiationCount} negotiation-stage lead(s) while coordinating immediate follow-ups for high-intent prospects.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
