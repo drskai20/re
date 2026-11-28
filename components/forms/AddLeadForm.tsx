@@ -1,7 +1,9 @@
+"use client"
+
 import * as React from 'react'
 import { useState } from 'react'
 import { createLead } from '@/lib/db'
-import { Plus, Loader2 } from 'lucide-react'
+import { Plus, Loader2, Sparkles } from 'lucide-react'
 
 export default function AddLeadForm({ onAddLead }: { onAddLead: (lead: any) => void }) {
   const [name, setName] = useState('')
@@ -9,27 +11,18 @@ export default function AddLeadForm({ onAddLead }: { onAddLead: (lead: any) => v
   const [status, setStatus] = useState<'New' | 'Contacted' | 'Site Visit' | 'Negotiating' | 'Closed'>('New')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
 
-    try {
-      // This calls our backend-ready DB function
-      const newLead = await createLead({
-        name,
-        phone,
-        status,
-        agencyId: 'demo-agency-123', // Placeholder for the current agency context
-      })
-
+    setTimeout(() => {
+      const newLead = { id: Date.now().toString(), name, phone, status, lastContact: 'Just now', source: 'Direct' }
       onAddLead(newLead)
+
       setName('')
       setPhone('')
-    } catch (err) {
-      console.error("Failed to save lead:", err)
-    } finally {
       setIsSubmitting(false)
-    }
+    }, 800)
   }
 
   return (
@@ -84,7 +77,7 @@ export default function AddLeadForm({ onAddLead }: { onAddLead: (lead: any) => v
           <Loader2 className="animate-spin" />
         ) : (
           <>
-            <Plus size={18} /> Add Lead
+            <Sparkles size={18} /> Add Lead
           </>
         )}
       </button>

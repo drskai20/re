@@ -1,0 +1,7 @@
+[build]
+  publish = ".next"
+  command = "npm run build"
+
+[[headers]]
+  [headers.patterns]
+    "/api/*" = "no-cache"

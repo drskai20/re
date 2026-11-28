@@ -1,0 +1,20 @@
+# Next.js specific
+.next/
+node_modules/
+.gitignore
+.github/
+
+# Application files
+.env.local
+.env.local.example
+.idea/
+.vscode/
+.DS_Store
+
+# Deployment artifacts
+*.test.html
+
+# Misc
+coverage/
+.pyc/
+s3logs/
