@@ -22,7 +22,7 @@ export async function createProperty(data: any) {
 
   // The agency_id is retrieved from the user's profile in the database
   // In this design, the user belongs to a specific Agency
-  const userId = session.user.id
+  const userId = (session.user as { id?: string }).id
 
   // Query the agency association (this would be an internal call to your DB)
   // For this implementation, we assume a 1:1 mapping for the initial MVP

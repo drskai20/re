@@ -1,5 +1,3 @@
-import { NextResponse } from 'next/server';
-import { sql } from '@vercel/postgres'; // Example using a common serverless driver
 
 // This will hold the actual DB connection
 // You will provide the DATABASE_URL in your .env file

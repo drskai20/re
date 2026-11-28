@@ -123,9 +123,9 @@ export default function PropertyDashboard() {
                       <MapPin size={14} />
                       <span>{item.location}</span>
                     </div>
-                    <Button variant="ghost" className="text-white hover:bg-white/10">
+                    <button className="text-white hover:bg-white/10 py-2 px-4 rounded-lg transition-colors">
                       View Details <ChevronRight size={16} />
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </GlassCard>

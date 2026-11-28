@@ -48,7 +48,7 @@ export default function PropertyListingForm() {
     try {
       // NOTE: In a real app, you'd get the agencyId from the session/auth context
       // For now, we'll use a placeholder.
-      const result = await createProperty(formData, 'REPLACED_BY_REAL_AGENCY_ID')
+      const result = await createProperty(formData)
 
       setMessage({ type: 'success', text: 'Property published successfully!' })
       setStep(1)
@@ -166,7 +166,7 @@ export default function PropertyListingForm() {
                   </div>
                 </div>
                 <div className="flex justify-end pt-4">
-                  <Button type="button" onClick={handleNext} variant="secondary" className="bg-indigo-600 hover:bg-indigo-500">
+                  <Button type="button" onClick={handleNext} variant="default" className="bg-indigo-600 hover:bg-indigo-500">
                     Next: Specifications <ChevronRight className="ml-2" />
                   </Button>
                 </div>
@@ -239,7 +239,7 @@ export default function PropertyListingForm() {
                   <Button type="button" variant="ghost" onClick={handleBack}>
                     <ChevronLeft className="mr-2" /> Back
                   </Button>
-                  <Button type="button" onClick={handleNext} variant="secondary" className="bg-indigo-600 hover:bg-indigo-500">
+                  <Button type="button" onClick={handleNext} variant="default" className="bg-indigo-600 hover:bg-indigo-500">
                     Next: Review <ChevronRight className="ml-2" />
                   </Button>
                 </div>
@@ -296,4 +296,3 @@ export default function PropertyListingForm() {
     </div>
   )
 }
-```

@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { useState } from 'react'
 import { GlassCard } from '@/components/ui/GlassCard'
-import { Send, Trash2, Copy, CheckCircle, CircleAlert, Loader2 } from 'lucide-react'
+import { Send, Trash2, Copy, CheckCircle, CircleAlert, Loader2, Plus } from 'lucide-react'
 import { sendTemplateMessage } from '@/lib/whatsapp'
 
 /**
